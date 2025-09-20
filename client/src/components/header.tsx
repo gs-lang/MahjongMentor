@@ -14,7 +14,7 @@ export default function Header() {
                 麻
               </div>
             </Link>
-            <h1 className="text-xl font-bold text-foreground">Mahjong Academy</h1>
+            <h1 className="text-xl font-bold text-lime-500">Mahjong Academy</h1>
           </div>
           
           <nav className="hidden md:flex items-center space-x-6">
