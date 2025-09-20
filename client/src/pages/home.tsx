@@ -49,10 +49,10 @@ export default function Home() {
       <section className="bg-gradient-to-r from-primary/10 to-secondary/10 rounded-xl p-6 mb-8" data-testid="welcome-banner">
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center">
           <div>
-            <h1 className="text-3xl font-bold text-foreground mb-2" data-testid="text-welcome">
+            <h1 className="text-3xl font-bold text-pink-500 mb-2" data-testid="text-welcome">
               Welcome back, {currentUser?.username || 'Student'}!
             </h1>
-            <p className="text-muted-foreground text-lg">
+            <p className="text-green-600 text-lg">
               Continue your mahjong journey. Keep up the great work!
             </p>
           </div>
