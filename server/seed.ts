@@ -5,7 +5,11 @@ import {
   quizzes, 
   achievements, 
   userProgress,
-  userAchievements 
+  userAchievements,
+  skills,
+  lessonSteps,
+  userDailyStats,
+  xpEvents
 } from "@shared/schema";
 
 export async function seedDatabase() {
@@ -226,6 +230,228 @@ export async function seedDatabase() {
     }
   ]);
 
-  console.log("Database seeded successfully!");
-  return { user, lessons: createdLessons, quiz, achievements: createdAchievements };
+  // Create skills for the skill tree
+  const skillsData = [
+    {
+      name: "Tile Basics",
+      description: "Learn the fundamental mahjong tiles and their meanings",
+      icon: "🀄",
+      color: "#ff6b6b", // Red/pink
+      xpReward: 100,
+      position: { x: 0, y: 0 },
+      prerequisiteSkills: [],
+    },
+    {
+      name: "Number Recognition",
+      description: "Identify numbered tiles in all three suits",
+      icon: "🔢", 
+      color: "#4ecdc4", // Teal
+      xpReward: 150,
+      position: { x: 1, y: 0 },
+      prerequisiteSkills: [],
+    },
+    {
+      name: "Honor Tiles",
+      description: "Master the wind and dragon tiles",
+      icon: "🌪️",
+      color: "#45b7d1", // Blue
+      xpReward: 200,
+      position: { x: 0, y: 1 },
+      prerequisiteSkills: ["Tile Basics"],
+    },
+    {
+      name: "Tile Matching",
+      description: "Learn to identify matching tiles and sets",
+      icon: "🎯",
+      color: "#96ceb4", // Green
+      xpReward: 250,
+      position: { x: 1, y: 1 },
+      prerequisiteSkills: ["Number Recognition", "Honor Tiles"],
+    },
+    {
+      name: "Basic Hands", 
+      description: "Understand pungs, chows, and basic winning patterns",
+      icon: "🤝",
+      color: "#ffeaa7", // Yellow
+      xpReward: 300,
+      position: { x: 0, y: 2 },
+      prerequisiteSkills: ["Tile Matching"],
+    },
+    {
+      name: "Winning Hands",
+      description: "Learn the standard winning hand patterns",
+      icon: "🏆",
+      color: "#fd79a8", // Pink
+      xpReward: 400,
+      position: { x: 1, y: 2 },
+      prerequisiteSkills: ["Basic Hands"],
+    },
+  ];
+
+  const createdSkills = await db.insert(skills).values(skillsData).returning();
+
+  // Create lesson steps for the StepRunner
+  const lessonStepsData = [
+    // Tile Basics skill steps
+    {
+      skillId: createdSkills[0].id,
+      type: "reading",
+      title: "Welcome to Mahjong",
+      content: "Mahjong is an ancient Chinese tile game played with 144 tiles. Each tile has its own meaning and place in the game. Let's start by learning the basic tile types!",
+      order: 1,
+    },
+    {
+      skillId: createdSkills[0].id,
+      type: "quiz",
+      title: "Identify the Red Dragon",
+      content: "Look at these tiles. Which one is the Red Dragon?",
+      correctAnswer: 1,
+      options: ["🀀 East Wind", "🀄 Red Dragon", "🀅 Green Dragon", "🀆 White Dragon"],
+      explanation: "The Red Dragon (🀄) is one of the three dragon tiles. It's also called 'Zhong' meaning center or middle.",
+      order: 2,
+    },
+    {
+      skillId: createdSkills[0].id,
+      type: "reading",
+      title: "The Three Suits", 
+      content: "Mahjong has three main suits: Characters (万), Circles (筒), and Bamboos (索). Each suit has tiles numbered 1 through 9.",
+      order: 3,
+    },
+    {
+      skillId: createdSkills[0].id,
+      type: "quiz",
+      title: "Count the Suits",
+      content: "How many main suits are there in mahjong?",
+      correctAnswer: 1,
+      options: ["2 suits", "3 suits", "4 suits", "5 suits"],
+      explanation: "There are three main suits: Characters, Circles, and Bamboos. The wind and dragon tiles are honor tiles, not suits.",
+      order: 4,
+    },
+
+    // Number Recognition skill steps
+    {
+      skillId: createdSkills[1].id,
+      type: "reading",
+      title: "Understanding Numbers",
+      content: "Each suit has numbered tiles from 1 to 9. Let's learn to recognize them quickly and accurately.",
+      order: 1,
+    },
+    {
+      skillId: createdSkills[1].id,
+      type: "quiz",
+      title: "Identify Five of Circles",
+      content: "Which tile shows 'Five of Circles'?",
+      correctAnswer: 2,
+      options: ["🀈 Two of Circles", "🀉 Three of Circles", "🀋 Five of Circles", "🀌 Six of Circles"],
+      explanation: "Five of Circles (🀋) shows five circular patterns arranged in a cross formation.",
+      order: 2,
+    },
+    {
+      skillId: createdSkills[1].id,
+      type: "quiz",
+      title: "Bamboo Numbers",
+      content: "What number does this bamboo tile represent? 🀔",
+      correctAnswer: 1,
+      options: ["3", "5", "7", "9"],
+      explanation: "This is Five of Bamboos (🀔), showing five bamboo sticks arranged vertically.",
+      order: 3,
+    },
+
+    // Honor Tiles skill steps
+    {
+      skillId: createdSkills[2].id,
+      type: "reading",
+      title: "Honor Tiles Overview",
+      content: "Honor tiles include the four winds (East, South, West, North) and three dragons (Red, Green, White). These tiles have special significance in mahjong.",
+      order: 1,
+    },
+    {
+      skillId: createdSkills[2].id,
+      type: "quiz",
+      title: "Wind Direction",
+      content: "Which wind tile is this? 🀀",
+      correctAnswer: 0,
+      options: ["East Wind", "South Wind", "West Wind", "North Wind"],
+      explanation: "This is the East Wind (🀀). In mahjong, East is considered the most important wind as it represents the starting position.",
+      order: 2,
+    },
+    {
+      skillId: createdSkills[2].id,
+      type: "quiz",
+      title: "Dragon Colors",
+      content: "How many dragon tiles are there in a complete mahjong set?",
+      correctAnswer: 2,
+      options: ["2 dragons", "3 dragons", "4 dragons", "6 dragons"],
+      explanation: "There are 3 different dragons (Red, Green, White), and 4 copies of each, making 12 dragon tiles total in a set.",
+      order: 3,
+    },
+  ];
+
+  const createdLessonSteps = await db.insert(lessonSteps).values(lessonStepsData).returning();
+
+  // Create initial user daily stats
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  await db.insert(userDailyStats).values([
+    {
+      userId: user.id,
+      date: yesterday,
+      xpEarned: 300,
+      heartsUsed: 2,
+      lessonsCompleted: 2,
+      streakCount: 6,
+    },
+    {
+      userId: user.id,
+      date: today,
+      xpEarned: 150,
+      heartsUsed: 1,
+      lessonsCompleted: 1,
+      streakCount: 7,
+    },
+  ]);
+
+  // Create some XP events
+  await db.insert(xpEvents).values([
+    {
+      userId: user.id,
+      type: "lesson_completed",
+      amount: 100,
+      description: "Completed 'Tile Basics' skill",
+      metadata: { skillId: createdSkills[0].id },
+    },
+    {
+      userId: user.id,
+      type: "correct_answer",
+      amount: 10,
+      description: "Correct answer: Red Dragon identification",
+      metadata: { stepId: createdLessonSteps[1].id },
+    },
+    {
+      userId: user.id,
+      type: "streak_bonus",
+      amount: 50,
+      description: "7-day streak bonus",
+      metadata: { streakDays: 7 },
+    },
+    {
+      userId: user.id,
+      type: "lesson_completed",
+      amount: 150,
+      description: "Completed 'Number Recognition' skill",
+      metadata: { skillId: createdSkills[1].id },
+    },
+  ]);
+
+  console.log("Database seeded successfully with gamification data!");
+  return { 
+    user, 
+    lessons: createdLessons, 
+    quiz, 
+    achievements: createdAchievements,
+    skills: createdSkills,
+    lessonSteps: createdLessonSteps
+  };
 }
