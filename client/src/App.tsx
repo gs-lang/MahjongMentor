@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Header from "@/components/header";
+import TopHUD from "@/components/top-hud";
 import Home from "@/pages/home";
 import Lesson from "@/pages/lesson";
 import Quiz from "@/pages/quiz";
@@ -29,6 +30,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <div className="min-h-screen bg-background">
+          <TopHUD />
           <Header />
           <Router />
         </div>

@@ -6,7 +6,7 @@ import {
   insertUserProgressSchema, 
   insertQuizAttemptSchema,
   insertSkillSchema,
-  insertDatabaseLessonStepSchema,
+  insertLessonStepSchema,
   insertUserDailyStatsSchema,
   insertXpEventSchema
 } from "@shared/schema";
@@ -282,7 +282,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/lessons/:lessonId/steps", async (req, res) => {
     try {
-      const stepData = insertDatabaseLessonStepSchema.parse({
+      const stepData = insertLessonStepSchema.parse({
         ...req.body,
         lessonId: req.params.lessonId
       });
@@ -295,7 +295,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/lesson-steps/:id", async (req, res) => {
     try {
-      const updateSchema = insertDatabaseLessonStepSchema.partial();
+      const updateSchema = insertLessonStepSchema.partial();
       const updates = updateSchema.parse(req.body);
       const step = await storage.updateLessonStep(req.params.id, updates);
       res.json(step);
