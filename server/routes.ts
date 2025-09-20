@@ -1,8 +1,20 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, insertUserProgressSchema, insertQuizAttemptSchema } from "@shared/schema";
+import { 
+  insertUserSchema, 
+  insertUserProgressSchema, 
+  insertQuizAttemptSchema,
+  insertSkillSchema,
+  insertDatabaseLessonStepSchema,
+  insertUserDailyStatsSchema,
+  insertXpEventSchema
+} from "@shared/schema";
 import { z } from "zod";
+
+// Date validation schema
+const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format");
+const dateTimeSchema = z.string().datetime("Date must be in ISO 8601 format");
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get current user (for demo, returns Sarah)
@@ -191,6 +203,219 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(userAchievements);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Skills routes
+  app.get("/api/skills", async (req, res) => {
+    try {
+      const category = req.query.category as string;
+      const skills = category 
+        ? await storage.getSkillsByCategory(category)
+        : await storage.getSkills();
+      res.json(skills);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/skills/:id", async (req, res) => {
+    try {
+      const skill = await storage.getSkill(req.params.id);
+      if (!skill) {
+        return res.status(404).json({ message: "Skill not found" });
+      }
+      res.json(skill);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/skills", async (req, res) => {
+    try {
+      const skillData = insertSkillSchema.parse(req.body);
+      const skill = await storage.createSkill(skillData);
+      res.status(201).json(skill);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/skills/:id", async (req, res) => {
+    try {
+      const updateSchema = insertSkillSchema.partial();
+      const updates = updateSchema.parse(req.body);
+      const skill = await storage.updateSkill(req.params.id, updates);
+      res.json(skill);
+    } catch (error: any) {
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      if (error.message === "Skill not found") {
+        return res.status(404).json({ message: error.message });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Lesson steps routes
+  app.get("/api/lessons/:lessonId/steps", async (req, res) => {
+    try {
+      const steps = await storage.getLessonSteps(req.params.lessonId);
+      res.json(steps);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/lesson-steps/:id", async (req, res) => {
+    try {
+      const step = await storage.getLessonStep(req.params.id);
+      if (!step) {
+        return res.status(404).json({ message: "Lesson step not found" });
+      }
+      res.json(step);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/lessons/:lessonId/steps", async (req, res) => {
+    try {
+      const stepData = insertDatabaseLessonStepSchema.parse({
+        ...req.body,
+        lessonId: req.params.lessonId
+      });
+      const step = await storage.createLessonStep(stepData);
+      res.status(201).json(step);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/lesson-steps/:id", async (req, res) => {
+    try {
+      const updateSchema = insertDatabaseLessonStepSchema.partial();
+      const updates = updateSchema.parse(req.body);
+      const step = await storage.updateLessonStep(req.params.id, updates);
+      res.json(step);
+    } catch (error: any) {
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      if (error.message === "Lesson step not found") {
+        return res.status(404).json({ message: error.message });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // User daily stats routes
+  app.get("/api/users/:userId/daily-stats", async (req, res) => {
+    try {
+      const date = req.query.date as string;
+      if (date) {
+        // Validate date format if provided
+        const validDate = dateSchema.parse(date);
+        const stats = await storage.getUserDailyStats(req.params.userId, validDate);
+        res.json(stats);
+      } else {
+        // Return all daily stats for the user
+        const stats = await storage.getUserDailyStats(req.params.userId);
+        res.json(stats);
+      }
+    } catch (error: any) {
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: "Invalid date format", errors: error.errors });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/users/:userId/daily-stats/:date", async (req, res) => {
+    try {
+      const validDate = dateSchema.parse(req.params.date);
+      const stats = await storage.getUserDailyStatsForDate(req.params.userId, validDate);
+      if (!stats) {
+        return res.status(404).json({ message: "Daily stats not found" });
+      }
+      res.json(stats);
+    } catch (error: any) {
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: "Invalid date format", errors: error.errors });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/users/:userId/daily-stats", async (req, res) => {
+    try {
+      const statsData = insertUserDailyStatsSchema.parse({
+        ...req.body,
+        userId: req.params.userId
+      });
+      const stats = await storage.createUserDailyStats(statsData);
+      res.status(201).json(stats);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/daily-stats/:id", async (req, res) => {
+    try {
+      const updateSchema = insertUserDailyStatsSchema.partial();
+      const updates = updateSchema.parse(req.body);
+      const stats = await storage.updateUserDailyStats(req.params.id, updates);
+      res.json(stats);
+    } catch (error: any) {
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      if (error.message === "User daily stats not found") {
+        return res.status(404).json({ message: error.message });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // XP events routes
+  app.get("/api/users/:userId/xp-events", async (req, res) => {
+    try {
+      const startDate = req.query.startDate as string;
+      const endDate = req.query.endDate as string;
+      
+      if (startDate && endDate) {
+        // Validate date formats if provided
+        const validStartDate = dateTimeSchema.parse(startDate);
+        const validEndDate = dateTimeSchema.parse(endDate);
+        const events = await storage.getUserXpEventsInDateRange(req.params.userId, validStartDate, validEndDate);
+        res.json(events);
+      } else if (startDate || endDate) {
+        // If only one date is provided, return an error
+        return res.status(400).json({ message: "Both startDate and endDate must be provided for date range filtering" });
+      } else {
+        // Return all XP events for the user
+        const events = await storage.getXpEvents(req.params.userId);
+        res.json(events);
+      }
+    } catch (error: any) {
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: "Invalid date format", errors: error.errors });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/users/:userId/xp-events", async (req, res) => {
+    try {
+      const eventData = insertXpEventSchema.parse({
+        ...req.body,
+        userId: req.params.userId
+      });
+      const event = await storage.createXpEvent(eventData);
+      res.status(201).json(event);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
     }
   });
 
