@@ -74,7 +74,10 @@
   }
 
   body {
-    @apply font-sans antialiased text-foreground;
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+
+  .pink-green-pattern {
     background: 
       repeating-linear-gradient(45deg, 
         #fdd1d1 0px, 
@@ -87,8 +90,8 @@
         #d1f5d1 8px, 
         transparent 8px, 
         transparent 16px
-      );
-    background-color: hsl(12 100% 97%);
+      ) !important;
+    background-color: hsl(12 100% 97%) !important;
   }
 }
 
