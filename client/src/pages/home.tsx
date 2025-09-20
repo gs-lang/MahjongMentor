@@ -62,21 +62,21 @@ export default function Home() {
                 <Flame className="w-6 h-6 mr-1" />
                 {currentUser?.streak || 0}
               </div>
-              <div className="text-sm text-muted-foreground">Day Streak</div>
+              <div className="text-sm font-bold text-gray-800 dark:text-gray-200">Day Streak</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-primary flex items-center justify-center" data-testid="text-completed-lessons">
                 <Trophy className="w-6 h-6 mr-1" />
                 {completedLessons}
               </div>
-              <div className="text-sm text-muted-foreground">Completed</div>
+              <div className="text-sm font-bold text-gray-800 dark:text-gray-200">Completed</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-green-600 flex items-center justify-center" data-testid="text-accuracy">
                 <Target className="w-6 h-6 mr-1" />
                 {currentUser?.accuracy || 0}%
               </div>
-              <div className="text-sm text-muted-foreground">Accuracy</div>
+              <div className="text-sm font-bold text-gray-800 dark:text-gray-200">Accuracy</div>
             </div>
           </div>
         </div>
@@ -86,7 +86,7 @@ export default function Home() {
           <div className="mt-6">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-foreground">Overall Progress</span>
-              <span className="text-sm text-muted-foreground">
+              <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">
                 {completedLessons} of {totalProgress} lessons completed
               </span>
             </div>
@@ -144,7 +144,7 @@ export default function Home() {
       <section className="mb-8">
         <div className="text-center mb-8">
           <h2 className="text-2xl font-bold text-foreground mb-2">Your Learning Path</h2>
-          <p className="text-muted-foreground">
+          <p className="text-gray-800 dark:text-gray-200 font-medium text-lg">
             Master mahjong step by step. Complete skills to unlock new challenges!
           </p>
         </div>
