@@ -13,6 +13,14 @@ import {
   type InsertAchievement,
   type UserAchievement,
   type InsertUserAchievement,
+  type Skill,
+  type InsertSkill,
+  type DatabaseLessonStep,
+  type InsertDatabaseLessonStep,
+  type UserDailyStats,
+  type InsertUserDailyStats,
+  type XpEvent,
+  type InsertXpEvent,
   type MahjongTile,
   type QuizQuestion,
   type LessonStep,
@@ -22,11 +30,15 @@ import {
   userProgress,
   quizAttempts,
   achievements,
-  userAchievements
+  userAchievements,
+  skills,
+  lessonSteps,
+  userDailyStats,
+  xpEvents
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, gte, lte } from "drizzle-orm";
 
 export interface IStorage {
   // User methods
@@ -60,6 +72,30 @@ export interface IStorage {
   getAchievements(): Promise<Achievement[]>;
   getUserAchievements(userId: string): Promise<UserAchievement[]>;
   createUserAchievement(userAchievement: InsertUserAchievement): Promise<UserAchievement>;
+
+  // Skill methods
+  getSkills(): Promise<Skill[]>;
+  getSkill(id: string): Promise<Skill | undefined>;
+  getSkillsByCategory(category: string): Promise<Skill[]>;
+  createSkill(skill: InsertSkill): Promise<Skill>;
+  updateSkill(id: string, updates: Partial<Skill>): Promise<Skill>;
+
+  // Lesson step methods
+  getLessonSteps(lessonId: string): Promise<DatabaseLessonStep[]>;
+  getLessonStep(id: string): Promise<DatabaseLessonStep | undefined>;
+  createLessonStep(step: InsertDatabaseLessonStep): Promise<DatabaseLessonStep>;
+  updateLessonStep(id: string, updates: Partial<DatabaseLessonStep>): Promise<DatabaseLessonStep>;
+
+  // User daily stats methods
+  getUserDailyStats(userId: string, date?: string): Promise<UserDailyStats[]>;
+  getUserDailyStatsForDate(userId: string, date: string): Promise<UserDailyStats | undefined>;
+  createUserDailyStats(stats: InsertUserDailyStats): Promise<UserDailyStats>;
+  updateUserDailyStats(id: string, updates: Partial<UserDailyStats>): Promise<UserDailyStats>;
+
+  // XP event methods
+  getXpEvents(userId: string): Promise<XpEvent[]>;
+  createXpEvent(event: InsertXpEvent): Promise<XpEvent>;
+  getUserXpEventsInDateRange(userId: string, startDate: string, endDate: string): Promise<XpEvent[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -187,6 +223,121 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return userAchievement;
   }
+
+  async getSkills(): Promise<Skill[]> {
+    return await db.select().from(skills).orderBy(skills.order);
+  }
+
+  async getSkill(id: string): Promise<Skill | undefined> {
+    const [skill] = await db.select().from(skills).where(eq(skills.id, id));
+    return skill || undefined;
+  }
+
+  async getSkillsByCategory(category: string): Promise<Skill[]> {
+    return await db.select().from(skills).where(eq(skills.category, category)).orderBy(skills.order);
+  }
+
+  async createSkill(insertSkill: InsertSkill): Promise<Skill> {
+    const [skill] = await db
+      .insert(skills)
+      .values(insertSkill)
+      .returning();
+    return skill;
+  }
+
+  async updateSkill(id: string, updates: Partial<Skill>): Promise<Skill> {
+    const [skill] = await db
+      .update(skills)
+      .set(updates)
+      .where(eq(skills.id, id))
+      .returning();
+    if (!skill) throw new Error("Skill not found");
+    return skill;
+  }
+
+  async getLessonSteps(lessonId: string): Promise<DatabaseLessonStep[]> {
+    return await db.select().from(lessonSteps).where(eq(lessonSteps.lessonId, lessonId)).orderBy(lessonSteps.index);
+  }
+
+  async getLessonStep(id: string): Promise<DatabaseLessonStep | undefined> {
+    const [step] = await db.select().from(lessonSteps).where(eq(lessonSteps.id, id));
+    return step || undefined;
+  }
+
+  async createLessonStep(insertStep: InsertDatabaseLessonStep): Promise<DatabaseLessonStep> {
+    const [step] = await db
+      .insert(lessonSteps)
+      .values(insertStep)
+      .returning();
+    return step;
+  }
+
+  async updateLessonStep(id: string, updates: Partial<DatabaseLessonStep>): Promise<DatabaseLessonStep> {
+    const [step] = await db
+      .update(lessonSteps)
+      .set(updates)
+      .where(eq(lessonSteps.id, id))
+      .returning();
+    if (!step) throw new Error("Lesson step not found");
+    return step;
+  }
+
+  async getUserDailyStats(userId: string, date?: string): Promise<UserDailyStats[]> {
+    if (date) {
+      return await db.select().from(userDailyStats)
+        .where(and(eq(userDailyStats.userId, userId), eq(userDailyStats.date, date)));
+    }
+    return await db.select().from(userDailyStats).where(eq(userDailyStats.userId, userId));
+  }
+
+  async getUserDailyStatsForDate(userId: string, date: string): Promise<UserDailyStats | undefined> {
+    const [stats] = await db.select().from(userDailyStats)
+      .where(and(eq(userDailyStats.userId, userId), eq(userDailyStats.date, date)));
+    return stats || undefined;
+  }
+
+  async createUserDailyStats(insertStats: InsertUserDailyStats): Promise<UserDailyStats> {
+    const [stats] = await db
+      .insert(userDailyStats)
+      .values(insertStats)
+      .returning();
+    return stats;
+  }
+
+  async updateUserDailyStats(id: string, updates: Partial<UserDailyStats>): Promise<UserDailyStats> {
+    const [stats] = await db
+      .update(userDailyStats)
+      .set(updates)
+      .where(eq(userDailyStats.id, id))
+      .returning();
+    if (!stats) throw new Error("User daily stats not found");
+    return stats;
+  }
+
+  async getXpEvents(userId: string): Promise<XpEvent[]> {
+    return await db.select().from(xpEvents).where(eq(xpEvents.userId, userId)).orderBy(xpEvents.createdAt);
+  }
+
+  async createXpEvent(insertEvent: InsertXpEvent): Promise<XpEvent> {
+    const [event] = await db
+      .insert(xpEvents)
+      .values(insertEvent)
+      .returning();
+    return event;
+  }
+
+  async getUserXpEventsInDateRange(userId: string, startDate: string, endDate: string): Promise<XpEvent[]> {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    
+    return await db.select().from(xpEvents)
+      .where(and(
+        eq(xpEvents.userId, userId),
+        gte(xpEvents.createdAt, start),
+        lte(xpEvents.createdAt, end)
+      ))
+      .orderBy(xpEvents.createdAt);
+  }
 }
 
 export class MemStorage implements IStorage {
@@ -197,6 +348,10 @@ export class MemStorage implements IStorage {
   private quizAttempts: Map<string, QuizAttempt> = new Map();
   private achievements: Map<string, Achievement> = new Map();
   private userAchievements: Map<string, UserAchievement> = new Map();
+  private skills: Map<string, Skill> = new Map();
+  private lessonSteps: Map<string, DatabaseLessonStep> = new Map();
+  private userDailyStats: Map<string, UserDailyStats> = new Map();
+  private xpEvents: Map<string, XpEvent> = new Map();
 
   constructor() {
     this.seedData();
@@ -485,6 +640,143 @@ export class MemStorage implements IStorage {
     };
     this.userAchievements.set(id, userAchievement);
     return userAchievement;
+  }
+
+  async getSkills(): Promise<Skill[]> {
+    return Array.from(this.skills.values()).sort((a, b) => a.order - b.order);
+  }
+
+  async getSkill(id: string): Promise<Skill | undefined> {
+    return this.skills.get(id);
+  }
+
+  async getSkillsByCategory(category: string): Promise<Skill[]> {
+    return Array.from(this.skills.values())
+      .filter(skill => skill.category === category)
+      .sort((a, b) => a.order - b.order);
+  }
+
+  async createSkill(insertSkill: InsertSkill): Promise<Skill> {
+    const id = randomUUID();
+    const skill: Skill = { 
+      ...insertSkill, 
+      id,
+      prerequisiteId: insertSkill.prerequisiteId ?? null,
+      lessonId: insertSkill.lessonId ?? null,
+      icon: insertSkill.icon ?? "book",
+      isCheckpoint: insertSkill.isCheckpoint ?? false
+    };
+    this.skills.set(id, skill);
+    return skill;
+  }
+
+  async updateSkill(id: string, updates: Partial<Skill>): Promise<Skill> {
+    const skill = this.skills.get(id);
+    if (!skill) throw new Error("Skill not found");
+    
+    const updatedSkill = { ...skill, ...updates };
+    this.skills.set(id, updatedSkill);
+    return updatedSkill;
+  }
+
+  async getLessonSteps(lessonId: string): Promise<DatabaseLessonStep[]> {
+    return Array.from(this.lessonSteps.values())
+      .filter(step => step.lessonId === lessonId)
+      .sort((a, b) => a.index - b.index);
+  }
+
+  async getLessonStep(id: string): Promise<DatabaseLessonStep | undefined> {
+    return this.lessonSteps.get(id);
+  }
+
+  async createLessonStep(insertStep: InsertDatabaseLessonStep): Promise<DatabaseLessonStep> {
+    const id = randomUUID();
+    const step: DatabaseLessonStep = { 
+      ...insertStep, 
+      id,
+      lessonId: insertStep.lessonId ?? null
+    };
+    this.lessonSteps.set(id, step);
+    return step;
+  }
+
+  async updateLessonStep(id: string, updates: Partial<DatabaseLessonStep>): Promise<DatabaseLessonStep> {
+    const step = this.lessonSteps.get(id);
+    if (!step) throw new Error("Lesson step not found");
+    
+    const updatedStep = { ...step, ...updates };
+    this.lessonSteps.set(id, updatedStep);
+    return updatedStep;
+  }
+
+  async getUserDailyStats(userId: string, date?: string): Promise<UserDailyStats[]> {
+    const allStats = Array.from(this.userDailyStats.values()).filter(stats => stats.userId === userId);
+    if (date) {
+      return allStats.filter(stats => stats.date === date);
+    }
+    return allStats;
+  }
+
+  async getUserDailyStatsForDate(userId: string, date: string): Promise<UserDailyStats | undefined> {
+    return Array.from(this.userDailyStats.values()).find(
+      stats => stats.userId === userId && stats.date === date
+    );
+  }
+
+  async createUserDailyStats(insertStats: InsertUserDailyStats): Promise<UserDailyStats> {
+    const id = randomUUID();
+    const stats: UserDailyStats = { 
+      ...insertStats, 
+      id,
+      userId: insertStats.userId ?? null,
+      xpEarned: insertStats.xpEarned ?? 0,
+      heartsUsed: insertStats.heartsUsed ?? 0,
+      goalMet: insertStats.goalMet ?? false
+    };
+    this.userDailyStats.set(id, stats);
+    return stats;
+  }
+
+  async updateUserDailyStats(id: string, updates: Partial<UserDailyStats>): Promise<UserDailyStats> {
+    const stats = this.userDailyStats.get(id);
+    if (!stats) throw new Error("User daily stats not found");
+    
+    const updatedStats = { ...stats, ...updates };
+    this.userDailyStats.set(id, updatedStats);
+    return updatedStats;
+  }
+
+  async getXpEvents(userId: string): Promise<XpEvent[]> {
+    return Array.from(this.xpEvents.values())
+      .filter(event => event.userId === userId)
+      .sort((a, b) => (a.createdAt?.getTime() ?? 0) - (b.createdAt?.getTime() ?? 0));
+  }
+
+  async createXpEvent(insertEvent: InsertXpEvent): Promise<XpEvent> {
+    const id = randomUUID();
+    const event: XpEvent = { 
+      ...insertEvent, 
+      id,
+      userId: insertEvent.userId ?? null,
+      meta: insertEvent.meta ?? {},
+      createdAt: new Date()
+    };
+    this.xpEvents.set(id, event);
+    return event;
+  }
+
+  async getUserXpEventsInDateRange(userId: string, startDate: string, endDate: string): Promise<XpEvent[]> {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    
+    return Array.from(this.xpEvents.values())
+      .filter(event => 
+        event.userId === userId && 
+        event.createdAt && 
+        event.createdAt >= start && 
+        event.createdAt <= end
+      )
+      .sort((a, b) => (a.createdAt?.getTime() ?? 0) - (b.createdAt?.getTime() ?? 0));
   }
 }
 
