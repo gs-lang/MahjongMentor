@@ -1,71 +1,71 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Architects+Daughter:wght@400&family=Outfit:wght@300;400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --background: hsl(350 20% 98%);
-  --foreground: hsl(340 25% 15%);
-  --card: hsl(350 15% 99%);
-  --card-foreground: hsl(340 25% 15%);
-  --popover: hsl(350 15% 99%);
-  --popover-foreground: hsl(340 25% 15%);
-  --primary: hsl(350 75% 65%);
+  --background: hsl(12 100% 97%);
+  --foreground: hsl(340 35% 25%);
+  --card: hsl(15 85% 98%);
+  --card-foreground: hsl(340 35% 25%);
+  --popover: hsl(15 85% 98%);
+  --popover-foreground: hsl(340 35% 25%);
+  --primary: hsl(330 75% 70%);
   --primary-foreground: hsl(0 0% 98%);
-  --secondary: hsl(320 45% 75%);
-  --secondary-foreground: hsl(340 25% 15%);
-  --muted: hsl(345 15% 95%);
-  --muted-foreground: hsl(340 20% 45%);
-  --accent: hsl(25 85% 70%);
-  --accent-foreground: hsl(340 25% 15%);
+  --secondary: hsl(185 55% 75%);
+  --secondary-foreground: hsl(340 35% 25%);
+  --muted: hsl(15 50% 94%);
+  --muted-foreground: hsl(340 25% 55%);
+  --accent: hsl(25 90% 75%);
+  --accent-foreground: hsl(340 35% 25%);
   --destructive: hsl(0 84% 60%);
   --destructive-foreground: hsl(0 0% 98%);
-  --border: hsl(340 15% 88%);
-  --input: hsl(340 15% 88%);
-  --ring: hsl(350 75% 65%);
-  --radius: 0.75rem;
-  --font-sans: "Poppins", system-ui, sans-serif;
-  --font-serif: "Quicksand", Georgia, serif;
-  --font-mono: "Quicksand", Menlo, monospace;
-  --sidebar: hsl(180 6.6667% 97.0588%);
-  --sidebar-foreground: hsl(210 25% 7.8431%);
-  --sidebar-primary: hsl(203.8863 88.2845% 53.1373%);
+  --border: hsl(15 40% 88%);
+  --input: hsl(15 40% 88%);
+  --ring: hsl(330 75% 70%);
+  --radius: 1rem;
+  --font-sans: "Montserrat", system-ui, sans-serif;
+  --font-serif: "Architects Daughter", cursive, serif;
+  --font-mono: "Outfit", Menlo, monospace;
+  --sidebar: hsl(15 80% 96%);
+  --sidebar-foreground: hsl(340 35% 25%);
+  --sidebar-primary: hsl(330 75% 70%);
   --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(211.5789 51.3514% 92.7451%);
-  --sidebar-accent-foreground: hsl(203.8863 88.2845% 53.1373%);
-  --sidebar-border: hsl(205.0000 25.0000% 90.5882%);
-  --sidebar-ring: hsl(202.8169 89.1213% 53.1373%);
+  --sidebar-accent: hsl(15 60% 92%);
+  --sidebar-accent-foreground: hsl(330 75% 70%);
+  --sidebar-border: hsl(15 40% 88%);
+  --sidebar-ring: hsl(330 75% 70%);
   --spacing: 0.25rem;
 }
 
 .dark {
-  --background: hsl(0 0% 0%);
-  --foreground: hsl(200 6.6667% 91.1765%);
-  --card: hsl(228 9.8039% 10%);
-  --card-foreground: hsl(0 0% 85.0980%);
-  --popover: hsl(0 0% 0%);
-  --popover-foreground: hsl(200 6.6667% 91.1765%);
-  --primary: hsl(350 75% 65%);
+  --background: hsl(340 25% 8%);
+  --foreground: hsl(15 60% 88%);
+  --card: hsl(340 20% 12%);
+  --card-foreground: hsl(15 60% 88%);
+  --popover: hsl(340 20% 12%);
+  --popover-foreground: hsl(15 60% 88%);
+  --primary: hsl(330 75% 70%);
   --primary-foreground: hsl(0 0% 98%);
-  --secondary: hsl(320 45% 75%);
-  --secondary-foreground: hsl(340 25% 15%);
-  --muted: hsl(0 0% 9.4118%);
-  --muted-foreground: hsl(210 3.3898% 46.2745%);
-  --accent: hsl(25 85% 70%);
-  --accent-foreground: hsl(340 25% 15%);
+  --secondary: hsl(185 45% 65%);
+  --secondary-foreground: hsl(15 60% 88%);
+  --muted: hsl(340 15% 15%);
+  --muted-foreground: hsl(15 30% 65%);
+  --accent: hsl(25 80% 65%);
+  --accent-foreground: hsl(0 0% 98%);
   --destructive: hsl(0 84% 60%);
   --destructive-foreground: hsl(0 0% 98%);
-  --border: hsl(210 5.2632% 14.9020%);
-  --input: hsl(207.6923 27.6596% 18.4314%);
-  --ring: hsl(350 75% 65%);
-  --sidebar: hsl(228 9.8039% 10%);
-  --sidebar-foreground: hsl(0 0% 85.0980%);
-  --sidebar-primary: hsl(202.8169 89.1213% 53.1373%);
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(205.7143 70% 7.8431%);
-  --sidebar-accent-foreground: hsl(203.7736 87.6033% 52.5490%);
-  --sidebar-border: hsl(205.7143 15.7895% 26.0784%);
-  --sidebar-ring: hsl(202.8169 89.1213% 53.1373%);
+  --border: hsl(340 20% 20%);
+  --input: hsl(340 20% 20%);
+  --ring: hsl(330 75% 70%);
+  --sidebar: hsl(340 20% 12%);
+  --sidebar-foreground: hsl(15 60% 88%);
+  --sidebar-primary: hsl(330 75% 70%);
+  --sidebar-primary-foreground: hsl(0 0% 98%);
+  --sidebar-accent: hsl(340 25% 18%);
+  --sidebar-accent-foreground: hsl(330 70% 75%);
+  --sidebar-border: hsl(340 20% 25%);
+  --sidebar-ring: hsl(330 75% 70%);
 }
 
 @layer base {
@@ -80,26 +80,29 @@
 
 @layer components {
   .mahjong-tile {
-    background: linear-gradient(145deg, #ffffff, #f0f0f0);
-    border: 2px solid #d1d5db;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1), inset 0 1px 1px rgba(255,255,255,0.8);
-    transition: all 0.2s ease-in-out;
+    background: linear-gradient(145deg, hsl(15 60% 98%), hsl(15 40% 95%));
+    border: 2px solid hsl(330 30% 85%);
+    box-shadow: 0 2px 6px hsla(330, 75%, 70%, 0.12), inset 0 1px 2px hsla(15, 80%, 95%, 0.8);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .mahjong-tile:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.15), inset 0 1px 1px rgba(255,255,255,0.8);
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 6px 12px hsla(330, 75%, 70%, 0.2), inset 0 1px 2px hsla(15, 80%, 95%, 0.9);
+    border-color: hsl(330 60% 75%);
   }
 
   .mahjong-tile.selected {
     border-color: hsl(var(--primary));
-    background: linear-gradient(145deg, hsl(var(--primary) / 0.1), hsl(var(--primary) / 0.05));
+    background: linear-gradient(145deg, hsl(var(--primary) / 0.15), hsl(var(--primary) / 0.08));
+    box-shadow: 0 4px 8px hsla(330, 75%, 70%, 0.25), inset 0 1px 2px hsla(15, 80%, 95%, 0.9);
   }
 
   .traditional-pattern {
     background-image: 
-      radial-gradient(circle at 20% 20%, hsla(25, 85%, 70%, 0.1) 0%, transparent 50%),
-      radial-gradient(circle at 80% 80%, hsla(350, 75%, 65%, 0.1) 0%, transparent 50%);
+      radial-gradient(circle at 20% 20%, hsla(330, 75%, 70%, 0.12) 0%, transparent 60%),
+      radial-gradient(circle at 80% 80%, hsla(25, 90%, 75%, 0.12) 0%, transparent 60%),
+      radial-gradient(circle at 60% 20%, hsla(185, 55%, 75%, 0.08) 0%, transparent 50%);
   }
 
   .progress-ring {
