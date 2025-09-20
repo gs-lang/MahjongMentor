@@ -80,14 +80,14 @@
   .pink-green-pattern {
     background: 
       repeating-linear-gradient(45deg, 
-        #fdd1d1 0px, 
-        #fdd1d1 8px, 
+        rgba(253, 209, 209, 0.6) 0px, 
+        rgba(253, 209, 209, 0.6) 8px, 
         transparent 8px, 
         transparent 16px
       ),
       repeating-linear-gradient(-45deg, 
-        #d1f5d1 0px, 
-        #d1f5d1 8px, 
+        rgba(209, 245, 209, 0.6) 0px, 
+        rgba(209, 245, 209, 0.6) 8px, 
         transparent 8px, 
         transparent 16px
       ) !important;
