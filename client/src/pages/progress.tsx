@@ -5,29 +5,46 @@ import { ArrowLeft, Download, Share } from "lucide-react";
 import { Link } from "wouter";
 import ProgressStats from "@/components/progress-stats";
 import { type User, type UserAchievement, type Achievement } from "@shared/schema";
+import { useCurrentUser } from "@/hooks/use-current-user";
 
 export default function ProgressPage() {
-  // Mock user data for demo
-  const mockUser: User = {
-    id: "user-1",
-    username: "sarah",
-    email: "sarah@example.com",
-    xp: 1250,
-    streak: 7,
-    completedLessons: 12,
-    accuracy: 94,
-    studyTime: 750,
-    achievements: [],
-    createdAt: new Date(),
-  };
+  const { data: currentUser, isLoading: userLoading } = useCurrentUser();
 
   const { data: achievements = [] } = useQuery<Achievement[]>({
     queryKey: ["/api/achievements"],
   });
 
   const { data: userAchievements = [] } = useQuery<UserAchievement[]>({
-    queryKey: ["/api/users", mockUser.id, "achievements"],
+    queryKey: ["/api/users", currentUser?.id, "achievements"],
+    enabled: !!currentUser?.id,
   });
+
+  if (userLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading progress...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Card className="w-full max-w-md mx-4">
+          <CardContent className="pt-6 text-center">
+            <h1 className="text-2xl font-bold text-foreground mb-4">User Not Found</h1>
+            <p className="text-muted-foreground mb-6">Unable to load user data.</p>
+            <Link href="/">
+              <Button>Return to Home</Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -67,25 +84,25 @@ export default function ProgressPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-center">
             <div>
               <div className="text-3xl font-bold text-primary mb-2" data-testid="text-total-xp">
-                {(mockUser.xp || 0).toLocaleString()}
+                {(currentUser.xp || 0).toLocaleString()}
               </div>
               <div className="text-sm text-muted-foreground">Total XP</div>
             </div>
             <div>
               <div className="text-3xl font-bold text-secondary mb-2" data-testid="text-lessons-completed">
-                {mockUser.completedLessons}
+                {currentUser.completedLessons || 0}
               </div>
               <div className="text-sm text-muted-foreground">Lessons Completed</div>
             </div>
             <div>
               <div className="text-3xl font-bold text-accent mb-2" data-testid="text-current-streak">
-                {mockUser.streak}
+                {currentUser.streak || 0}
               </div>
               <div className="text-sm text-muted-foreground">Current Streak</div>
             </div>
             <div>
               <div className="text-3xl font-bold text-foreground mb-2" data-testid="text-time-studied">
-                {Math.round((mockUser.studyTime || 0) / 60)}h
+                {Math.round((currentUser.studyTime || 0) / 60)}h
               </div>
               <div className="text-sm text-muted-foreground">Time Studied</div>
             </div>
@@ -95,7 +112,7 @@ export default function ProgressPage() {
 
       {/* Detailed Progress Stats */}
       <ProgressStats
-        user={mockUser}
+        user={currentUser}
         userAchievements={userAchievements}
         achievements={achievements}
       />

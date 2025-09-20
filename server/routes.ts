@@ -5,6 +5,19 @@ import { insertUserSchema, insertUserProgressSchema, insertQuizAttemptSchema } f
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Get current user (for demo, returns Sarah)
+  app.get("/api/current-user", async (req, res) => {
+    try {
+      const user = await storage.getUserByEmail("sarah@example.com");
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json(user);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // User routes
   app.get("/api/users/:id", async (req, res) => {
     try {

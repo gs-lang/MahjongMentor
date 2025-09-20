@@ -9,28 +9,17 @@ import GameplaySimulator from "@/components/gameplay-simulator";
 import ProgressStats from "@/components/progress-stats";
 import { type Lesson, type User } from "@shared/schema";
 import { useState } from "react";
+import { useCurrentUser } from "@/hooks/use-current-user";
 
 export default function Home() {
   const [currentTutorialStep, setCurrentTutorialStep] = useState(3);
   
-  // Fetch lessons
+  // Fetch lessons and current user
   const { data: lessons, isLoading: lessonsLoading } = useQuery<Lesson[]>({
     queryKey: ["/api/lessons"],
   });
 
-  // Mock user data for demo
-  const mockUser: User = {
-    id: "user-1",
-    username: "sarah",
-    email: "sarah@example.com",
-    xp: 1250,
-    streak: 7,
-    completedLessons: 12,
-    accuracy: 94,
-    studyTime: 750,
-    achievements: [],
-    createdAt: new Date(),
-  };
+  const { data: currentUser, isLoading: userLoading } = useCurrentUser();
 
   // Mock quiz question
   const mockQuizQuestion = {
@@ -50,7 +39,7 @@ export default function Home() {
     difficulty: "easy" as const
   };
 
-  if (lessonsLoading) {
+  if (lessonsLoading || userLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
@@ -68,21 +57,21 @@ export default function Home() {
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center">
           <div>
             <h2 className="text-2xl font-bold text-foreground mb-2" data-testid="text-welcome">
-              Welcome back, Sarah!
+              Welcome back, {currentUser?.username || 'Student'}!
             </h2>
-            <p className="text-muted-foreground">Continue your mahjong journey. You're on a 7-day streak!</p>
+            <p className="text-muted-foreground">Continue your mahjong journey. You're on a {currentUser?.streak || 0}-day streak!</p>
           </div>
           <div className="mt-4 lg:mt-0 flex items-center space-x-4">
             <div className="text-center">
-              <div className="text-2xl font-bold text-primary" data-testid="text-streak">7</div>
+              <div className="text-2xl font-bold text-primary" data-testid="text-streak">{currentUser?.streak || 0}</div>
               <div className="text-sm text-muted-foreground">Day Streak</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-secondary" data-testid="text-completed-lessons">12</div>
+              <div className="text-2xl font-bold text-secondary" data-testid="text-completed-lessons">{currentUser?.completedLessons || 0}</div>
               <div className="text-sm text-muted-foreground">Lessons</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-accent" data-testid="text-accuracy">94%</div>
+              <div className="text-2xl font-bold text-accent" data-testid="text-accuracy">{currentUser?.accuracy || 0}%</div>
               <div className="text-sm text-muted-foreground">Accuracy</div>
             </div>
           </div>
@@ -140,11 +129,13 @@ export default function Home() {
       />
 
       {/* Progress Stats */}
-      <ProgressStats
-        user={mockUser}
-        userAchievements={[]}
-        achievements={[]}
-      />
+      {currentUser && (
+        <ProgressStats
+          user={currentUser}
+          userAchievements={[]}
+          achievements={[]}
+        />
+      )}
     </main>
   );
 }

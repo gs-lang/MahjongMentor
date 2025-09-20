@@ -10,11 +10,13 @@ import QuizInterface from "@/components/quiz-interface";
 import { type QuizQuestion } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useCurrentUser } from "@/hooks/use-current-user";
 
 export default function QuizPage() {
   const { id } = useParams();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { data: currentUser } = useCurrentUser();
   
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [score, setScore] = useState(0);
@@ -30,14 +32,17 @@ export default function QuizPage() {
   // Submit quiz attempt
   const submitQuizMutation = useMutation({
     mutationFn: async (attemptData: any) => {
-      return apiRequest("POST", "/api/users/user-1/quiz-attempts", attemptData);
+      if (!currentUser?.id) throw new Error("User not found");
+      return apiRequest("POST", `/api/users/${currentUser.id}/quiz-attempts`, attemptData);
     },
     onSuccess: () => {
       toast({
         title: "Quiz Completed!",
         description: `You scored ${score} out of ${questions?.length || 0} questions.`,
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/users", "user-1", "quiz-attempts"] });
+      if (currentUser?.id) {
+        queryClient.invalidateQueries({ queryKey: ["/api/users", currentUser.id, "quiz-attempts"] });
+      }
     },
   });
 
